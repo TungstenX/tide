@@ -7,15 +7,15 @@
 ---
 
 ## 📖 Overview
-Tide is a C++ terminal-based Integrated Development Environment (IDE) tailored for C and C++ developers running on Linux terminal environments. It provides a JetBrains CLion-inspired 3-pane layout, real-time syntax highlighting, syntax error detection, and integrated compilation output.
+Tide is a C++ terminal-based Integrated Development Environment (`T:IDE$`) tailored for C and C++ developers running on Linux terminal environments. It provides a Generic IDE 3-pane layout, real-time syntax highlighting, syntax error detection, and integrated compilation output.
 
 ---
 
 ## 🗂️ User Stories & Business Requirements
 
-### US-001: Terminal TUI Environment & CLion Layout
+### US-001: Terminal TUI Environment & Generic IDE Layout
 * **BR-001 (Terminal Application):** The application must be written in C++ and run exclusively within a Linux terminal or terminal emulator using `ncurses` (no GUI window dependencies).
-* **BR-002 (CLion 3-Pane Layout):** The TUI interface must adopt a JetBrains CLion-style layout consisting of:
+* **BR-002 (Generic IDE 3-Pane Layout):** The TUI interface must adopt a Generic IDE 3-pane layout consisting of:
   1. **Left Panel:** Project Tree / File Explorer.
   2. **Main Panel:** Code Editor View with line numbers.
   3. **Bottom Panel:** Build & Output Console.

@@ -62,7 +62,7 @@ void WindowManager::render(
 
 void WindowManager::renderHeader(int cols) {
     std::cout << "\033[1;37;48;5;236m"; // Dark grey header
-    std::string title = " 🌊 Tide C/C++ IDE (CLion TUI) | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit ";
+    std::string title = " 🌊 T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit ";
     std::cout << title;
     for (int i = title.size(); i < cols; ++i) std::cout << " ";
     std::cout << "\033[0m\n";
@@ -162,7 +162,7 @@ void WindowManager::renderOutputPanel(const BuildEngine& buildEngine, int startR
 
     // Top border of output panel
     term.setCursorPosition(startRow, startCol);
-    std::cout << "\033[1;38;5;208;48;5;236m 🔨 BUILD OUTPUT (CLion Terminal Block) \033[0m";
+    std::cout << "\033[1;38;5;208;48;5;236m 🔨 BUILD OUTPUT (Terminal Block) \033[0m";
     for (int k = 38; k < width; ++k) std::cout << " ";
 
     const auto& logs = buildEngine.getOutput();

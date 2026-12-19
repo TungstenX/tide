@@ -1,14 +1,14 @@
 # 🌊 Tide — Terminal C/C++ IDE
 
-**Tide** (`T:IDE`) is an Integrated Development Environment designed for developing C and C++ applications directly inside a Linux terminal or terminal emulator. It features a JetBrains CLion-inspired 3-pane layout, real-time syntax highlighting, syntax error detection, and an integrated compilation output console.
+**Tide** (`T:IDE$`) is an Integrated Development Environment designed for developing C and C++ applications directly inside a Linux terminal or terminal emulator. It features a 3-pane Generic IDE layout, real-time syntax highlighting, syntax error detection, and an integrated compilation output console.
 
 ---
 
-## 📸 Layout Overview (CLion Terminal TUI)
+## 📸 Layout Overview (Generic IDE Terminal TUI)
 
 ```text
 +------------------------------------------------------------------------------------+
-| 🌊 Tide C/C++ IDE | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit                 |
+| 🌊 T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit                         |
 +----------------------+-------------------------------------------------------------+
 | 📁 PROJECT           | 📑 main.cpp                                                 |
 |  📄 main.cpp         |   1 │ #include <iostream>                                   |
@@ -17,7 +17,7 @@
 |  📄 README.md        |   4 │     return 0;                                         |
 |                      |   5 │ }                                                     |
 |                      +-------------------------------------------------------------+
-|                      | 🔨 BUILD OUTPUT (CLion Terminal Block)                      |
+|                      | 🔨 BUILD OUTPUT (Terminal Block)                            |
 |                      |   [Tide Build] Executing: g++ -std=c++20 main.cpp -o main   |
 |                      |   [Tide Build] SUCCESS! Compilation finished.               |
 +----------------------+-------------------------------------------------------------+
