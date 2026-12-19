@@ -1,0 +1,137 @@
+#include "TideApp.hpp"
+#include <filesystem>
+#include <iostream>
+#include <unistd.h>
+
+namespace fs = std::filesystem;
+
+namespace Tide {
+
+TideApp::TideApp() {
+    refreshProjectFiles();
+}
+
+TideApp::~TideApp() {
+    Terminal::instance().disableRawMode();
+}
+
+void TideApp::refreshProjectFiles() {
+    projectFiles.clear();
+    try {
+        for (const auto& entry : fs::directory_iterator(".")) {
+            if (entry.is_regular_file()) {
+                std::string ext = entry.path().extension().string();
+                if (ext == ".cpp" || ext == ".hpp" || ext == ".c" || ext == ".h" || ext == ".txt" || ext == ".md") {
+                    projectFiles.push_back(entry.path().filename().string());
+                }
+            }
+        }
+    } catch (...) {}
+
+    if (projectFiles.empty()) {
+        projectFiles = {"main.cpp", "CMakeLists.txt", "README.md"};
+    }
+}
+
+bool TideApp::initialize(const std::string& initialFile) {
+    Terminal& term = Terminal::instance();
+    if (!term.enableRawMode()) {
+        std::cerr << "Failed to enable raw terminal mode." << std::endl;
+        return false;
+    }
+
+    term.hideCursor();
+
+    if (!initialFile.empty()) {
+        buffer.loadFile(initialFile);
+    } else if (!projectFiles.empty()) {
+        buffer.loadFile(projectFiles.front());
+    }
+
+    checkSyntax();
+    windowManager.recalculateLayout(term.getSize());
+    running = true;
+    return true;
+}
+
+void TideApp::checkSyntax() {
+    currentErrors = syntaxChecker.check(buffer.getLines());
+}
+
+void TideApp::triggerBuild() {
+    std::string path = buffer.getFilePath();
+    if (!path.empty()) {
+        buildEngine.compileFile(path);
+    } else {
+        buildEngine.runBuild("make");
+    }
+}
+
+void TideApp::render() {
+    Terminal& term = Terminal::instance();
+    windowManager.recalculateLayout(term.getSize());
+    windowManager.render(buffer, highlighter, currentErrors, buildEngine, projectFiles, cursorRow, cursorCol);
+}
+
+void TideApp::handleInput(int key) {
+    if (key == 17) { // Ctrl+Q
+        running = false;
+        return;
+    }
+
+    if (key == 2) { // Ctrl+B -> Build project
+        triggerBuild();
+        return;
+    }
+
+    if (key == 19) { // Ctrl+S -> Save file
+        buffer.saveFile();
+        return;
+    }
+
+    // Arrow keys
+    if (key == 1000) { // Up
+        if (cursorRow > 0) cursorRow--;
+    } else if (key == 1001) { // Down
+        if (cursorRow + 1 < buffer.getLineCount()) cursorRow++;
+    } else if (key == 1002) { // Right
+        cursorCol++;
+    } else if (key == 1003) { // Left
+        if (cursorCol > 0) cursorCol--;
+    }
+}
+
+void TideApp::run() {
+    while (running) {
+        render();
+        int key = Terminal::instance().readKey();
+        if (key != 0) {
+            handleInput(key);
+            checkSyntax();
+        }
+        usleep(30000); // 30ms frame loop (~30 FPS)
+    }
+}
+
+void TideApp::runHeadlessVerification(const std::string& testFile) {
+    std::cout << "[TideApp Headless] Initializing verification session with file: " << testFile << std::endl;
+    buffer.loadFile(testFile);
+    refreshProjectFiles();
+    checkSyntax();
+
+    std::cout << "[TideApp Headless] Loaded " << buffer.getLineCount() << " lines." << std::endl;
+    std::cout << "[TideApp Headless] Syntax errors detected: " << currentErrors.size() << std::endl;
+    for (const auto& err : currentErrors) {
+        std::cout << "  -> Line " << (err.lineIndex + 1) << ": " << err.message << std::endl;
+    }
+
+    std::cout << "[TideApp Headless] Triggering internal build compilation..." << std::endl;
+    triggerBuild();
+
+    std::cout << "[TideApp Headless] Build finished. Output lines: " << buildEngine.getOutput().size() << std::endl;
+    for (const auto& line : buildEngine.getOutput()) {
+        std::cout << "  " << (line.isError ? "[ERROR] " : "[LOG] ") << line.text << std::endl;
+    }
+}
+
+} // namespace Tide

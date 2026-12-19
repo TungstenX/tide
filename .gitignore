@@ -1,5 +1,7 @@
-# Prerequisites
-*.d
+/bin/
+*.o
+*.out
+/tmp/
 
 # Compiled Object files
 *.slo
