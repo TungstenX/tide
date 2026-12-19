@@ -16,6 +16,8 @@
 | **`BR-004`** (Syntax Error Diagnostics) | `US-002` | **`FR-004`** (Bracket/Syntax Checker) | `src/SyntaxChecker.cpp`<br>`include/SyntaxChecker.hpp` | `tests/unit/test_syntax_checker.cpp` | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-005`** (In-IDE Compilation) | `US-003` | **`FR-005`** (Process Pipe Execution) | `src/BuildEngine.cpp`<br>`include/BuildEngine.hpp` | `tests/unit/test_build_engine.cpp` | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-006`** (Build Console Output) | `US-003` | **`FR-006`** (Real-Time Output Stream) | `src/BuildEngine.cpp`<br>`src/WindowManager.cpp` | `tests/unit/test_build_engine.cpp` | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-007`** (Build System Files) | `US-004` | **`FR-007`** (CMake & Make Config) | `CMakeLists.txt`<br>`Makefile` | CMake & Make targets | `ctest --test-dir build` | **PASSED ✓** |
+| **`BR-008`** (Build Documentation) | `US-004` | **`FR-008`** (README Instructions) | `README.md` | Doc verification | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 
 ---
 
