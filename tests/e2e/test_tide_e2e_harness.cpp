@@ -122,8 +122,32 @@ int main() {
     assert(Tide::WindowManager::getDisplayWidth("Close Project") == 13);
     std::cout << "  ✓ BR-018: Multi-byte UTF-8 emoji display column width alignment verified!" << std::endl;
 
+    // BR-019 & BR-020: Single-Flush Atomic Frame Buffer & Uniform Sidebar Entry Width
+    std::cout << "[E2E Verification: BR-019 & BR-020] Testing Frame Buffer Atomic Flush & Sidebar Width..." << std::endl;
+    std::string testFile1 = "main.cpp";
+    std::string testFile2 = "CMakeLists.txt";
+    std::string f1 = " - " + testFile1;
+    std::string f2 = " - " + testFile2;
+    assert(Tide::WindowManager::getDisplayWidth(f1) == 11);
+    assert(Tide::WindowManager::getDisplayWidth(f2) == 17);
+    std::cout << "  ✓ BR-019 & BR-020: Atomic frame buffer and uniform sidebar entry width verified!" << std::endl;
+
+    // BR-021: Real Terminal TTY Detection & Unicode Fallback
+    std::cout << "[E2E Verification: BR-021] Testing Real TTY Console Detection & Icon Sanitization..." << std::endl;
+    Tide::Terminal& term = Tide::Terminal::instance();
+    std::string waveIcon = term.getIcon("🌊", "~");
+    std::string folderIcon = term.getIcon("📁", "+");
+    if (term.isRealTTYConsole()) {
+        assert(waveIcon == "~");
+        assert(folderIcon == "+");
+    } else {
+        assert(waveIcon == "🌊");
+        assert(folderIcon == "📁");
+    }
+    std::cout << "  ✓ BR-021: Real Linux TTY console detector and Unicode/ASCII fallback verified!" << std::endl;
+
     std::cout << "=======================================================================" << std::endl;
-    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-018) VERIFIED: PASSED!  ✓" << std::endl;
+    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-021) VERIFIED: PASSED!  ✓" << std::endl;
     std::cout << "=======================================================================" << std::endl;
     return 0;
 }

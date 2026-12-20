@@ -62,18 +62,19 @@ private:
     std::vector<std::string> fileMenuItems;
     std::vector<std::string> newMenuItems;
 
-    void renderHeader(int cols);
-    void renderSidebar(const std::vector<std::string>& files, int startRow, int height, int width);
-    void renderMenuOverlay(int startRow, int startCol, int width);
+    void renderHeader(std::ostringstream& out, int cols);
+    void renderSidebar(std::ostringstream& out, const std::vector<std::string>& files, int startRow, int height, int width);
+    void renderMenuOverlay(std::ostringstream& out, int startRow, int startCol, int width);
     void renderEditor(
+        std::ostringstream& out,
         const BufferManager& buffer,
         const SyntaxHighlighter& highlighter,
         const std::vector<SyntaxError>& errors,
         int startRow, int startCol, int height, int width,
         size_t cursorRow
     );
-    void renderOutputPanel(const BuildEngine& buildEngine, int startRow, int startCol, int height, int width);
-    void renderStatusBar(const BufferManager& buffer, size_t row, size_t col, int totalCols);
+    void renderOutputPanel(std::ostringstream& out, const BuildEngine& buildEngine, int startRow, int startCol, int height, int width);
+    void renderStatusBar(std::ostringstream& out, const BufferManager& buffer, size_t row, size_t col, int totalCols);
 };
 
 } // namespace Tide

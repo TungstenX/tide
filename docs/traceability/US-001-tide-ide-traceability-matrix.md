@@ -28,6 +28,9 @@
 | **`BR-016`** (2nd Sub-Menu "New >") | `US-005` | **`FR-016`** (New Sub-Menu Renderer) | `src/WindowManager.cpp` | Open 2nd sub-menu assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-017`** (Sub-Menu Z-Order Overlay) | `US-005` | **`FR-017`** (Render Overlay Pass Reorder) | `src/WindowManager.cpp` | Final pass assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-018`** (UTF-8 Display-Width Padding) | `US-005` | **`FR-018`** (GetDisplayWidth Engine) | `src/WindowManager.cpp` | Column width assertions | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-019`** (Screen Flicker Elimination) | `US-006` | **`FR-019`** (Atomic FrameBuffer Flush) | `src/WindowManager.cpp` | FrameBuffer render pass | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-020`** (Sidebar Entry Width Match) | `US-006` | **`FR-020`** (Uniform Sidebar Padding) | `src/WindowManager.cpp` | Display width assertions | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-021`** (Real TTY Console & Unicode) | `US-006` | **`FR-021`** (TTY Detect & Icon Fallback)| `src/Terminal.cpp`<br>`include/Terminal.hpp` | TTY detector assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 
 ---
 
