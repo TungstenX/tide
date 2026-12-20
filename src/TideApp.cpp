@@ -1,6 +1,7 @@
 #include "TideApp.hpp"
-#include <filesystem>
+#include "TranslationManager.hpp"
 #include <iostream>
+#include <filesystem>
 #include <unistd.h>
 
 namespace fs = std::filesystem;
@@ -42,8 +43,9 @@ bool TideApp::initialize(const std::string& initialFile) {
 
     term.hideCursor();
 
-    // Auto-load config.conf from binary directory if present (BR-011)
+    // Auto-load config.conf and Translations.csv from binary directory if present (BR-011, BR-014)
     configManager.loadFromBinaryDir("");
+    TranslationManager::instance().loadFromBinaryDir("");
 
     if (!initialFile.empty()) {
         buffer.loadFile(initialFile);
@@ -94,7 +96,13 @@ void TideApp::handleInput(int key) {
         } else if (key == 1001) { // Down
             windowManager.setNextMenuItem();
             return;
-        } else if (key == 27 || key == 10) { // Escape or Enter
+        } else if (key == 1002 || key == 10) { // Right Arrow or Enter -> Open sub-menu (BR-015 & BR-016)
+            windowManager.openSubMenu();
+            return;
+        } else if (key == 1003) { // Left Arrow -> Close sub-menu level
+            windowManager.closeSubMenu();
+            return;
+        } else if (key == 27) { // Escape -> Close menu
             windowManager.setMenuOpen(false);
             return;
         }

@@ -23,6 +23,9 @@
 | **`BR-011`** (Config File Auto-Load) | `US-004` | **`FR-011`** (Binary Dir Config Loader) | `src/ConfigManager.cpp`<br>`include/ConfigManager.hpp` | `tests/unit/test_config_manager.cpp` | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-012`** (Hamburger & Alt+\ Menu) | `US-004` | **`FR-012`** (Header Icon & Menu Toggle) | `src/WindowManager.cpp`<br>`src/Terminal.cpp` | Layout overlay toggle | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-013`** (File > Entry Highlight) | `US-004` | **`FR-013`** (Menu Item Render & State) | `src/WindowManager.cpp` | Default index assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-014`** (Translations.csv Engine) | `US-005` | **`FR-014`** (CSV Key/Value Resolver) | `src/TranslationManager.cpp`<br>`include/TranslationManager.hpp` | `tests/unit/test_translation_manager.cpp` | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-015`** (1st Sub-Menu "File >") | `US-005` | **`FR-015`** (File Sub-Menu Renderer) | `src/WindowManager.cpp` | Open sub-menu assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-016`** (2nd Sub-Menu "New >") | `US-005` | **`FR-016`** (New Sub-Menu Renderer) | `src/WindowManager.cpp` | Open 2nd sub-menu assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 
 ---
 

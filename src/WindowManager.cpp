@@ -1,4 +1,5 @@
 #include "WindowManager.hpp"
+#include "TranslationManager.hpp"
 #include <iostream>
 #include <sstream>
 #include <iomanip>
@@ -81,7 +82,7 @@ void WindowManager::renderSidebar(const std::vector<std::string>& files, int sta
         std::cout << "\033[48;5;235m"; // Darker background
 
         if (i == 0) {
-            std::string header = "📁 PROJECT";
+            std::string header = TranslationManager::instance().t("PROJECT_EXPLORER", "📁 PROJECT");
             std::cout << "\033[1;38;5;220m " << header;
             for (int k = header.size() + 2; k < width; ++k) std::cout << " ";
         } else if (static_cast<size_t>(i - 1) < files.size()) {
@@ -167,8 +168,9 @@ void WindowManager::renderOutputPanel(const BuildEngine& buildEngine, int startR
 
     // Top border of output panel
     term.setCursorPosition(startRow, startCol);
-    std::cout << "\033[1;38;5;208;48;5;236m 🔨 BUILD OUTPUT (Terminal Block) \033[0m";
-    for (int k = 38; k < width; ++k) std::cout << " ";
+    std::string outTitle = " " + TranslationManager::instance().t("BUILD_OUTPUT", "🔨 BUILD OUTPUT (Terminal Block)") + " ";
+    std::cout << "\033[1;38;5;208;48;5;236m" << outTitle << "\033[0m";
+    for (int k = outTitle.size(); k < width; ++k) std::cout << " ";
 
     const auto& logs = buildEngine.getOutput();
     int contentHeight = height - 1;
@@ -196,10 +198,11 @@ void WindowManager::renderStatusBar(const BufferManager& buffer, size_t row, siz
     Terminal& term = Terminal::instance();
     term.setCursorPosition(dims.totalRows, 1);
 
+    auto& tm = TranslationManager::instance();
     std::ostringstream oss;
     oss << "  C++20 | Line: " << (row + 1) << ", Col: " << (col + 1) 
-        << " | " << (buffer.isModified() ? "[MODIFIED]" : "[SAVED]")
-        << " | Ready ";
+        << " | " << (buffer.isModified() ? tm.t("STATUS_MODIFIED", "[MODIFIED]") : tm.t("STATUS_SAVED", "[SAVED]"))
+        << " | " << tm.t("STATUS_READY", "Ready") << " ";
 
     std::string text = oss.str();
     std::cout << "\033[1;37;48;5;24m" << text; // Deep blue status bar
@@ -207,41 +210,150 @@ void WindowManager::renderStatusBar(const BufferManager& buffer, size_t row, siz
     std::cout << "\033[0m";
 }
 
+void WindowManager::openSubMenu() {
+    if (menuLevel == 0 && selectedMenuIndex == 0) { // File > selected
+        menuLevel = 1;
+        selectedFileMenuIndex = 0; // New > is default highlighted in level 1
+    } else if (menuLevel == 1 && selectedFileMenuIndex == 0) { // New > selected
+        menuLevel = 2;
+        selectedNewMenuIndex = 0; // Project... is default highlighted in level 2
+    }
+}
+
+void WindowManager::closeSubMenu() {
+    if (menuLevel == 2) {
+        menuLevel = 1;
+    } else if (menuLevel == 1) {
+        menuLevel = 0;
+    } else {
+        menuOpen = false;
+    }
+}
+
 void WindowManager::setNextMenuItem() {
-    if (!menuItems.empty()) {
-        selectedMenuIndex = (selectedMenuIndex + 1) % menuItems.size();
+    if (menuLevel == 0) {
+        selectedMenuIndex = (selectedMenuIndex + 1) % 5;
+    } else if (menuLevel == 1) {
+        selectedFileMenuIndex = (selectedFileMenuIndex + 1) % 6;
+    } else if (menuLevel == 2) {
+        selectedNewMenuIndex = (selectedNewMenuIndex + 1) % 5;
     }
 }
 
 void WindowManager::setPrevMenuItem() {
-    if (!menuItems.empty()) {
-        selectedMenuIndex = (selectedMenuIndex + menuItems.size() - 1) % menuItems.size();
+    if (menuLevel == 0) {
+        selectedMenuIndex = (selectedMenuIndex + 4) % 5;
+    } else if (menuLevel == 1) {
+        selectedFileMenuIndex = (selectedFileMenuIndex + 5) % 6;
+    } else if (menuLevel == 2) {
+        selectedNewMenuIndex = (selectedNewMenuIndex + 4) % 5;
     }
 }
 
 void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
     Terminal& term = Terminal::instance();
+    auto& tm = TranslationManager::instance();
 
-    for (size_t i = 0; i < menuItems.size(); ++i) {
+    std::vector<std::string> mainItems = {
+        tm.t("MENU_FILE", "File >"),
+        tm.t("MENU_EDIT", "Edit >"),
+        tm.t("MENU_VIEW", "View >"),
+        tm.t("MENU_BUILD", "Build >"),
+        tm.t("MENU_HELP", "Help >")
+    };
+
+    std::vector<std::string> fileSubItems = {
+        tm.t("SUBMENU_NEW", "New >"),
+        tm.t("SUBMENU_OPEN", "📁 Open ..."),
+        tm.t("SUBMENU_RECENT", "Recent Projects >"),
+        tm.t("SUBMENU_CLOSE", "Close Project"),
+        tm.t("SUBMENU_SETTINGS", "⚙️ Settings..."),
+        tm.t("SUBMENU_EXIT", "Exit")
+    };
+
+    std::vector<std::string> newSubItems = {
+        tm.t("NEW_PROJECT", "Project..."),
+        tm.t("NEW_FILE", "File..."),
+        tm.t("NEW_CPP", "C/CPP File..."),
+        tm.t("NEW_H", "H File..."),
+        tm.t("NEW_DIR", "Directory...")
+    };
+
+    // Render Level 0 (Main Menu)
+    for (size_t i = 0; i < mainItems.size(); ++i) {
         term.setCursorPosition(startRow + i, startCol);
-        bool isSelected = (i == selectedMenuIndex);
+        bool isSelected = (menuLevel == 0 && i == selectedMenuIndex) || (menuLevel > 0 && i == 0);
 
         if (isSelected) {
-            std::cout << "\033[1;30;48;5;220m"; // Bold black on molten gold (Highlighted File >)
+            std::cout << "\033[1;30;48;5;220m"; // Bold black on molten gold
         } else {
             std::cout << "\033[38;5;255;48;5;238m"; // White on dark grey
         }
 
-        std::string item = " " + menuItems[i];
+        std::string item = " " + mainItems[i];
         std::cout << item;
         for (int k = item.size(); k < width; ++k) std::cout << " ";
         std::cout << "\033[0m\033[38;5;240m│\033[0m";
     }
 
-    term.setCursorPosition(startRow + menuItems.size(), startCol);
+    term.setCursorPosition(startRow + mainItems.size(), startCol);
     std::cout << "\033[38;5;240;48;5;238m";
     for (int k = 0; k < width; ++k) std::cout << "─";
     std::cout << "┘\033[0m";
+
+    // Render Level 1 (File Sub-Menu) if open
+    if (menuLevel >= 1) {
+        int subCol = startCol + width + 1;
+        int subWidth = 20;
+
+        for (size_t i = 0; i < fileSubItems.size(); ++i) {
+            term.setCursorPosition(startRow + i, subCol);
+            bool isSelected = (menuLevel == 1 && i == selectedFileMenuIndex) || (menuLevel > 1 && i == 0);
+
+            if (isSelected) {
+                std::cout << "\033[1;30;48;5;220m";
+            } else {
+                std::cout << "\033[38;5;255;48;5;236m";
+            }
+
+            std::string item = " " + fileSubItems[i];
+            std::cout << item;
+            for (int k = item.size(); k < subWidth; ++k) std::cout << " ";
+            std::cout << "\033[0m\033[38;5;240m│\033[0m";
+        }
+
+        term.setCursorPosition(startRow + fileSubItems.size(), subCol);
+        std::cout << "\033[38;5;240;48;5;236m";
+        for (int k = 0; k < subWidth; ++k) std::cout << "─";
+        std::cout << "┘\033[0m";
+    }
+
+    // Render Level 2 (New Sub-Menu) if open
+    if (menuLevel >= 2) {
+        int subCol2 = startCol + width + 22;
+        int subWidth2 = 18;
+
+        for (size_t i = 0; i < newSubItems.size(); ++i) {
+            term.setCursorPosition(startRow + i, subCol2);
+            bool isSelected = (menuLevel == 2 && i == selectedNewMenuIndex);
+
+            if (isSelected) {
+                std::cout << "\033[1;30;48;5;220m";
+            } else {
+                std::cout << "\033[38;5;255;48;5;234m";
+            }
+
+            std::string item = " " + newSubItems[i];
+            std::cout << item;
+            for (int k = item.size(); k < subWidth2; ++k) std::cout << " ";
+            std::cout << "\033[0m\033[38;5;240m│\033[0m";
+        }
+
+        term.setCursorPosition(startRow + newSubItems.size(), subCol2);
+        std::cout << "\033[38;5;240;48;5;234m";
+        for (int k = 0; k < subWidth2; ++k) std::cout << "─";
+        std::cout << "┘\033[0m";
+    }
 }
 
 } // namespace Tide
