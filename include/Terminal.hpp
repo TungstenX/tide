@@ -25,6 +25,9 @@ public:
 
     int readKey();
 
+    bool isRealTTYConsole();
+    std::string getIcon(const std::string& unicodeIcon, const std::string& asciiFallback);
+
 private:
     Terminal() = default;
     ~Terminal();

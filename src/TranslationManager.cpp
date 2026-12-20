@@ -1,5 +1,6 @@
 #include "TranslationManager.hpp"
 #include "ConfigManager.hpp"
+#include "Terminal.hpp"
 #include <fstream>
 #include <sstream>
 #include <filesystem>
@@ -17,20 +18,27 @@ void TranslationManager::generateDefaultCSV(const std::string& csvFilePath) {
     std::ofstream out(csvFilePath);
     if (!out.is_open()) return;
 
+    Terminal& term = Terminal::instance();
+    std::string hamburger = term.getIcon("☰", "[=]");
+    std::string wave = term.getIcon("🌊", "~");
+    std::string folder = term.getIcon("📁", "+");
+    std::string hammer = term.getIcon("🔨", "[B]");
+    std::string gear = term.getIcon("⚙️", "*");
+
     out << "KEY,LANGUAGE,TRANSLATION\n";
-    out << "HEADER_TITLE,en_GB,\" ☰ | 🌊 T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit | [Alt+\\\\] Menu \"\n";
-    out << "PROJECT_EXPLORER,en_GB,\"📁 PROJECT\"\n";
-    out << "BUILD_OUTPUT,en_GB,\"🔨 BUILD OUTPUT (Terminal Block)\"\n";
+    out << "HEADER_TITLE,en_GB,\" " << hamburger << " | " << wave << " T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit | [Alt+\\\\] Menu \"\n";
+    out << "PROJECT_EXPLORER,en_GB,\"" << folder << " PROJECT\"\n";
+    out << "BUILD_OUTPUT,en_GB,\"" << hammer << " BUILD OUTPUT (Terminal Block)\"\n";
     out << "MENU_FILE,en_GB,\"File >\"\n";
     out << "MENU_EDIT,en_GB,\"Edit >\"\n";
     out << "MENU_VIEW,en_GB,\"View >\"\n";
     out << "MENU_BUILD,en_GB,\"Build >\"\n";
     out << "MENU_HELP,en_GB,\"Help >\"\n";
     out << "SUBMENU_NEW,en_GB,\"New >\"\n";
-    out << "SUBMENU_OPEN,en_GB,\"📁 Open ...\"\n";
+    out << "SUBMENU_OPEN,en_GB,\"" << folder << " Open ...\"\n";
     out << "SUBMENU_RECENT,en_GB,\"Recent Projects >\"\n";
     out << "SUBMENU_CLOSE,en_GB,\"Close Project\"\n";
-    out << "SUBMENU_SETTINGS,en_GB,\"⚙️ Settings...\"\n";
+    out << "SUBMENU_SETTINGS,en_GB,\"" << gear << " Settings...\"\n";
     out << "SUBMENU_EXIT,en_GB,\"Exit\"\n";
     out << "NEW_PROJECT,en_GB,\"Project...\"\n";
     out << "NEW_FILE,en_GB,\"File...\"\n";

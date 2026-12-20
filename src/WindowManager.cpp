@@ -36,69 +36,73 @@ void WindowManager::render(
     size_t activeLineIndex,
     size_t activeColIndex
 ) {
-    Terminal& term = Terminal::instance();
-    term.setCursorPosition(1, 1);
+    std::ostringstream fb;
+    fb << "\033[H"; // Home cursor
 
-    renderHeader(dims.totalCols);
+    renderHeader(fb, dims.totalCols);
 
     int contentStartRow = 2;
     int rightCol = dims.sidebarWidth + 1;
     int rightWidth = dims.totalCols - dims.sidebarWidth;
 
     // Left Pane: Project Tree / Explorer
-    renderSidebar(projectFiles, contentStartRow, dims.editorHeight + dims.outputHeight, dims.sidebarWidth);
+    renderSidebar(fb, projectFiles, contentStartRow, dims.editorHeight + dims.outputHeight, dims.sidebarWidth);
 
     // Right Top: Editor View
-    renderEditor(buffer, highlighter, errors, contentStartRow, rightCol, dims.editorHeight, rightWidth, activeLineIndex);
+    renderEditor(fb, buffer, highlighter, errors, contentStartRow, rightCol, dims.editorHeight, rightWidth, activeLineIndex);
 
     // Right Bottom: Output / Build Console
     int outputStartRow = contentStartRow + dims.editorHeight;
-    renderOutputPanel(buildEngine, outputStartRow, rightCol, dims.outputHeight, rightWidth);
+    renderOutputPanel(fb, buildEngine, outputStartRow, rightCol, dims.outputHeight, rightWidth);
 
     // Bottom Bar: Status Line
-    renderStatusBar(buffer, activeLineIndex, activeColIndex, dims.totalCols);
+    renderStatusBar(fb, buffer, activeLineIndex, activeColIndex, dims.totalCols);
 
     // Top Z-Order Overlay: Render menu overlays LAST so sub-menus overlay editor/console (BR-017)
     if (menuOpen) {
-        renderMenuOverlay(contentStartRow, 1, 16);
+        renderMenuOverlay(fb, contentStartRow, 1, 16);
     }
 
-    std::cout << std::flush;
+    // Atomic write of frame buffer (BR-019: Flicker Elimination)
+    std::cout << fb.str() << std::flush;
 }
 
-void WindowManager::renderHeader(int cols) {
-    std::cout << "\033[1;37;48;5;236m"; // Dark grey header
-    std::string title = " ☰ | 🌊 T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit | [Alt+\\] Menu ";
-    std::cout << title;
-    for (int i = title.size(); i < cols; ++i) std::cout << " ";
-    std::cout << "\033[0m\n";
+void WindowManager::renderHeader(std::ostringstream& out, int cols) {
+    out << "\033[1;1H\033[1;37;48;5;236m"; // Dark grey header
+    std::string title = TranslationManager::instance().t("HEADER_TITLE", " ☰ | 🌊 T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit | [Alt+\\] Menu ");
+    out << title;
+    for (size_t i = getDisplayWidth(title); i < static_cast<size_t>(cols); ++i) out << " ";
+    out << "\033[0m\n";
 }
 
-void WindowManager::renderSidebar(const std::vector<std::string>& files, int startRow, int height, int width) {
+void WindowManager::renderSidebar(std::ostringstream& out, const std::vector<std::string>& files, int startRow, int height, int width) {
     Terminal& term = Terminal::instance();
+    std::string docIcon = term.getIcon("📄", "-");
 
     for (int i = 0; i < height; ++i) {
-        term.setCursorPosition(startRow + i, 1);
-        std::cout << "\033[48;5;235m"; // Darker background
+        out << "\033[" << (startRow + i) << ";1H\033[48;5;235m"; // Darker background
 
         if (i == 0) {
-            std::string header = TranslationManager::instance().t("PROJECT_EXPLORER", "📁 PROJECT");
-            std::cout << "\033[1;38;5;220m " << header;
-            for (int k = header.size() + 2; k < width; ++k) std::cout << " ";
+            std::string header = " " + TranslationManager::instance().t("PROJECT_EXPLORER", "📁 PROJECT");
+            out << "\033[1;38;5;220m" << header;
+            for (size_t k = getDisplayWidth(header); k < static_cast<size_t>(width - 1); ++k) out << " ";
         } else if (static_cast<size_t>(i - 1) < files.size()) {
-            std::string f = " 📄 " + files[i - 1];
-            if (f.size() > static_cast<size_t>(width - 1)) f = f.substr(0, width - 2) + "…";
-            std::cout << "\033[38;5;250m" << f;
-            for (int k = f.size(); k < width; ++k) std::cout << " ";
+            std::string f = " " + docIcon + " " + files[i - 1];
+            if (getDisplayWidth(f) > static_cast<size_t>(width - 2)) {
+                f = f.substr(0, width - 4) + "…";
+            }
+            out << "\033[38;5;250m" << f;
+            for (size_t k = getDisplayWidth(f); k < static_cast<size_t>(width - 1); ++k) out << " ";
         } else {
-            for (int k = 0; k < width; ++k) std::cout << " ";
+            for (int k = 0; k < width - 1; ++k) out << " ";
         }
 
-        std::cout << "\033[38;5;240m│\033[0m"; // Border
+        out << "\033[38;5;240m│\033[0m"; // Border
     }
 }
 
 void WindowManager::renderEditor(
+    std::ostringstream& out,
     const BufferManager& buffer,
     const SyntaxHighlighter& highlighter,
     const std::vector<SyntaxError>& errors,
@@ -107,18 +111,20 @@ void WindowManager::renderEditor(
 ) {
     Terminal& term = Terminal::instance();
     bool inComment = false;
+    std::string tabIcon = term.getIcon("📑", "#");
 
     // Header tab
-    term.setCursorPosition(startRow, startCol);
-    std::cout << "\033[48;5;238;38;5;220m 📑 " << (buffer.getFilePath().empty() ? "untitled.cpp" : buffer.getFilePath())
-              << (buffer.isModified() ? " * " : "   ") << "\033[0m";
-    for (int k = buffer.getFilePath().size() + 10; k < width; ++k) std::cout << " ";
+    out << "\033[" << startRow << ";" << startCol << "H";
+    std::string tabTitle = " " + tabIcon + " " + (buffer.getFilePath().empty() ? "untitled.cpp" : buffer.getFilePath())
+              + (buffer.isModified() ? " * " : "   ");
+    out << "\033[48;5;238;38;5;220m" << tabTitle << "\033[0m";
+    for (size_t k = getDisplayWidth(tabTitle); k < static_cast<size_t>(width); ++k) out << " ";
 
     int editorContentHeight = height - 1;
     size_t lineCount = buffer.getLineCount();
 
     for (int i = 0; i < editorContentHeight; ++i) {
-        term.setCursorPosition(startRow + 1 + i, startCol);
+        out << "\033[" << (startRow + 1 + i) << ";" << startCol << "H";
         size_t currentLineIdx = i;
 
         if (currentLineIdx < lineCount) {
@@ -133,70 +139,67 @@ void WindowManager::renderEditor(
             }
 
             // Gutter: Line number + error marker
-            std::cout << "\033[48;5;234m";
+            out << "\033[48;5;234m";
             if (hasErr) {
-                std::cout << "\033[1;31mERR\033[0m\033[48;5;234m";
+                out << "\033[1;31mERR\033[0m\033[48;5;234m";
             } else {
-                std::cout << "\033[38;5;243m " << std::setw(3) << (currentLineIdx + 1) << " \033[0m\033[48;5;234m";
+                out << "\033[38;5;243m " << std::setw(3) << (currentLineIdx + 1) << " \033[0m\033[48;5;234m";
             }
-            std::cout << "\033[38;5;240m│\033[0m";
+            out << "\033[38;5;240m│\033[0m";
 
             // Code content with syntax highlighting
             std::string code = buffer.getLine(currentLineIdx);
             std::string highlighted = highlighter.highlightAnsi(code, inComment);
 
             if (currentLineIdx == cursorRow) {
-                std::cout << "\033[48;5;237m" << highlighted << "\033[0m"; // Current line highlight
+                out << "\033[48;5;237m" << highlighted << "\033[0m"; // Current line highlight
             } else {
-                std::cout << highlighted;
+                out << highlighted;
             }
 
             if (hasErr && !errMsg.empty()) {
-                std::cout << "\033[1;31m  <-- [Error: " << errMsg << "]\033[0m";
+                out << "\033[1;31m  <-- [Error: " << errMsg << "]\033[0m";
             }
 
         } else {
-            std::cout << "\033[38;5;240m   ~ │\033[0m";
+            out << "\033[38;5;240m   ~ │\033[0m";
         }
 
-        std::cout << "\033[K"; // Clear rest of line
+        out << "\033[K"; // Clear rest of line
     }
 }
 
-void WindowManager::renderOutputPanel(const BuildEngine& buildEngine, int startRow, int startCol, int height, int width) {
-    Terminal& term = Terminal::instance();
-
+void WindowManager::renderOutputPanel(std::ostringstream& out, const BuildEngine& buildEngine, int startRow, int startCol, int height, int width) {
     // Top border of output panel
-    term.setCursorPosition(startRow, startCol);
+    out << "\033[" << startRow << ";" << startCol << "H";
     std::string outTitle = " " + TranslationManager::instance().t("BUILD_OUTPUT", "🔨 BUILD OUTPUT (Terminal Block)") + " ";
-    std::cout << "\033[1;38;5;208;48;5;236m" << outTitle << "\033[0m";
-    for (int k = outTitle.size(); k < width; ++k) std::cout << " ";
+    out << "\033[1;38;5;208;48;5;236m" << outTitle << "\033[0m";
+    for (size_t k = getDisplayWidth(outTitle); k < static_cast<size_t>(width); ++k) out << " ";
 
     const auto& logs = buildEngine.getOutput();
     int contentHeight = height - 1;
     int startLogIdx = std::max(0, static_cast<int>(logs.size()) - contentHeight);
 
     for (int i = 0; i < contentHeight; ++i) {
-        term.setCursorPosition(startRow + 1 + i, startCol);
+        out << "\033[" << (startRow + 1 + i) << ";" << startCol << "H";
         int logIdx = startLogIdx + i;
 
         if (logIdx < static_cast<int>(logs.size())) {
             const auto& line = logs[logIdx];
             if (line.isError) {
-                std::cout << "\033[1;31m✖ " << line.text << "\033[0m";
+                out << "\033[1;31m✖ " << line.text << "\033[0m";
             } else if (line.isWarning) {
-                std::cout << "\033[1;33m⚠ " << line.text << "\033[0m";
+                out << "\033[1;33m⚠ " << line.text << "\033[0m";
             } else {
-                std::cout << "\033[38;5;250m  " << line.text << "\033[0m";
+                out << "\033[38;5;250m  " << line.text << "\033[0m";
             }
         }
-        std::cout << "\033[K";
+        out << "\033[K";
     }
 }
 
-void WindowManager::renderStatusBar(const BufferManager& buffer, size_t row, size_t col, int totalCols) {
-    Terminal& term = Terminal::instance();
-    term.setCursorPosition(dims.totalRows, 1);
+void WindowManager::renderStatusBar(std::ostringstream& out, const BufferManager& buffer, size_t row, size_t col, int totalCols) {
+    out << "\033[" << dims.totalRows << ";1H";
 
     auto& tm = TranslationManager::instance();
     std::ostringstream oss;
@@ -205,9 +208,9 @@ void WindowManager::renderStatusBar(const BufferManager& buffer, size_t row, siz
         << " | " << tm.t("STATUS_READY", "Ready") << " ";
 
     std::string text = oss.str();
-    std::cout << "\033[1;37;48;5;24m" << text; // Deep blue status bar
-    for (int i = text.size(); i < totalCols; ++i) std::cout << " ";
-    std::cout << "\033[0m";
+    out << "\033[1;37;48;5;24m" << text; // Deep blue status bar
+    for (size_t i = getDisplayWidth(text); i < static_cast<size_t>(totalCols); ++i) out << " ";
+    out << "\033[0m";
 }
 
 size_t WindowManager::getDisplayWidth(const std::string& str) {
@@ -278,8 +281,7 @@ void WindowManager::setPrevMenuItem() {
     }
 }
 
-void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
-    Terminal& term = Terminal::instance();
+void WindowManager::renderMenuOverlay(std::ostringstream& out, int startRow, int startCol, int width) {
     auto& tm = TranslationManager::instance();
 
     std::vector<std::string> mainItems = {
@@ -309,25 +311,24 @@ void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
 
     // Render Level 0 (Main Menu)
     for (size_t i = 0; i < mainItems.size(); ++i) {
-        term.setCursorPosition(startRow + i, startCol);
+        out << "\033[" << (startRow + i) << ";" << startCol << "H";
         bool isSelected = (menuLevel == 0 && i == selectedMenuIndex) || (menuLevel > 0 && i == 0);
 
         if (isSelected) {
-            std::cout << "\033[1;30;48;5;220m"; // Bold black on molten gold
+            out << "\033[1;30;48;5;220m"; // Bold black on molten gold
         } else {
-            std::cout << "\033[38;5;255;48;5;238m"; // White on dark grey
+            out << "\033[38;5;255;48;5;238m"; // White on dark grey
         }
 
         std::string item = " " + mainItems[i];
-        std::cout << item;
-        for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(width); ++k) std::cout << " ";
-        std::cout << "\033[0m\033[38;5;240m│\033[0m";
+        out << item;
+        for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(width); ++k) out << " ";
+        out << "\033[0m\033[38;5;240m│\033[0m";
     }
 
-    term.setCursorPosition(startRow + mainItems.size(), startCol);
-    std::cout << "\033[38;5;240;48;5;238m";
-    for (int k = 0; k < width; ++k) std::cout << "─";
-    std::cout << "┘\033[0m";
+    out << "\033[" << (startRow + mainItems.size()) << ";" << startCol << "H\033[38;5;240;48;5;238m";
+    for (int k = 0; k < width; ++k) out << "─";
+    out << "┘\033[0m";
 
     // Render Level 1 (File Sub-Menu) if open
     if (menuLevel >= 1) {
@@ -335,25 +336,24 @@ void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
         int subWidth = 20;
 
         for (size_t i = 0; i < fileSubItems.size(); ++i) {
-            term.setCursorPosition(startRow + i, subCol);
+            out << "\033[" << (startRow + i) << ";" << subCol << "H";
             bool isSelected = (menuLevel == 1 && i == selectedFileMenuIndex) || (menuLevel > 1 && i == 0);
 
             if (isSelected) {
-                std::cout << "\033[1;30;48;5;220m";
+                out << "\033[1;30;48;5;220m";
             } else {
-                std::cout << "\033[38;5;255;48;5;236m";
+                out << "\033[38;5;255;48;5;236m";
             }
 
             std::string item = " " + fileSubItems[i];
-            std::cout << item;
-            for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(subWidth); ++k) std::cout << " ";
-            std::cout << "\033[0m\033[38;5;240m│\033[0m";
+            out << item;
+            for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(subWidth); ++k) out << " ";
+            out << "\033[0m\033[38;5;240m│\033[0m";
         }
 
-        term.setCursorPosition(startRow + fileSubItems.size(), subCol);
-        std::cout << "\033[38;5;240;48;5;236m";
-        for (int k = 0; k < subWidth; ++k) std::cout << "─";
-        std::cout << "┘\033[0m";
+        out << "\033[" << (startRow + fileSubItems.size()) << ";" << subCol << "H\033[38;5;240;48;5;236m";
+        for (int k = 0; k < subWidth; ++k) out << "─";
+        out << "┘\033[0m";
     }
 
     // Render Level 2 (New Sub-Menu) if open
@@ -362,25 +362,24 @@ void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
         int subWidth2 = 18;
 
         for (size_t i = 0; i < newSubItems.size(); ++i) {
-            term.setCursorPosition(startRow + i, subCol2);
+            out << "\033[" << (startRow + i) << ";" << subCol2 << "H";
             bool isSelected = (menuLevel == 2 && i == selectedNewMenuIndex);
 
             if (isSelected) {
-                std::cout << "\033[1;30;48;5;220m";
+                out << "\033[1;30;48;5;220m";
             } else {
-                std::cout << "\033[38;5;255;48;5;234m";
+                out << "\033[38;5;255;48;5;234m";
             }
 
             std::string item = " " + newSubItems[i];
-            std::cout << item;
-            for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(subWidth2); ++k) std::cout << " ";
-            std::cout << "\033[0m\033[38;5;240m│\033[0m";
+            out << item;
+            for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(subWidth2); ++k) out << " ";
+            out << "\033[0m\033[38;5;240m│\033[0m";
         }
 
-        term.setCursorPosition(startRow + newSubItems.size(), subCol2);
-        std::cout << "\033[38;5;240;48;5;234m";
-        for (int k = 0; k < subWidth2; ++k) std::cout << "─";
-        std::cout << "┘\033[0m";
+        out << "\033[" << (startRow + newSubItems.size()) << ";" << subCol2 << "H\033[38;5;240;48;5;234m";
+        for (int k = 0; k < subWidth2; ++k) out << "─";
+        out << "┘\033[0m";
     }
 }
 

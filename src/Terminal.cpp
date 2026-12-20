@@ -93,4 +93,29 @@ int Terminal::readKey() {
     return static_cast<unsigned char>(c);
 }
 
+bool Terminal::isRealTTYConsole() {
+    const char* termEnv = getenv("TERM");
+    if (termEnv) {
+        std::string t(termEnv);
+        if (t == "linux" || t == "console" || t == "vt100" || t == "vt102" || t == "dumb") {
+            return true;
+        }
+    }
+    const char* ttyName = ttyname(STDIN_FILENO);
+    if (ttyName) {
+        std::string name(ttyName);
+        if (name.find("/dev/tty") == 0 && name.find("/dev/ttyS") == std::string::npos && name.find("pts") == std::string::npos) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string Terminal::getIcon(const std::string& unicodeIcon, const std::string& asciiFallback) {
+    if (isRealTTYConsole()) {
+        return asciiFallback;
+    }
+    return unicodeIcon;
+}
+
 } // namespace Tide
