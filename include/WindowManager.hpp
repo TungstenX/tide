@@ -35,18 +35,32 @@ public:
 
     const LayoutDimensions& getDimensions() const { return dims; }
 
-    void toggleMenu() { menuOpen = !menuOpen; if (menuOpen) selectedMenuIndex = 0; }
-    void setMenuOpen(bool open) { menuOpen = open; if (open) selectedMenuIndex = 0; }
+    void toggleMenu() { menuOpen = !menuOpen; if (menuOpen) { menuLevel = 0; selectedMenuIndex = 0; } }
+    void setMenuOpen(bool open) { menuOpen = open; if (open) { menuLevel = 0; selectedMenuIndex = 0; } }
     bool isMenuOpen() const { return menuOpen; }
+    int getMenuLevel() const { return menuLevel; }
     size_t getSelectedMenuIndex() const { return selectedMenuIndex; }
+    size_t getSelectedFileMenuIndex() const { return selectedFileMenuIndex; }
+    size_t getSelectedNewMenuIndex() const { return selectedNewMenuIndex; }
+    
+    void openSubMenu();
+    void closeSubMenu();
     void setNextMenuItem();
     void setPrevMenuItem();
+
+    static size_t getDisplayWidth(const std::string& str);
 
 private:
     LayoutDimensions dims;
     bool menuOpen{false};
+    int menuLevel{0}; // 0 = Main, 1 = File Submenu, 2 = New Submenu
     size_t selectedMenuIndex{0};
-    std::vector<std::string> menuItems{"File >", "Edit >", "View >", "Build >", "Help >"};
+    size_t selectedFileMenuIndex{0};
+    size_t selectedNewMenuIndex{0};
+
+    std::vector<std::string> menuItems;
+    std::vector<std::string> fileMenuItems;
+    std::vector<std::string> newMenuItems;
 
     void renderHeader(int cols);
     void renderSidebar(const std::vector<std::string>& files, int startRow, int height, int width);
