@@ -42,6 +42,9 @@ bool TideApp::initialize(const std::string& initialFile) {
 
     term.hideCursor();
 
+    // Auto-load config.conf from binary directory if present (BR-011)
+    configManager.loadFromBinaryDir("");
+
     if (!initialFile.empty()) {
         buffer.loadFile(initialFile);
     } else if (!projectFiles.empty()) {
@@ -77,6 +80,24 @@ void TideApp::handleInput(int key) {
     if (key == 17) { // Ctrl+Q
         running = false;
         return;
+    }
+
+    if (key == 2004) { // Alt + \ -> Toggle menu window (BR-012)
+        windowManager.toggleMenu();
+        return;
+    }
+
+    if (windowManager.isMenuOpen()) {
+        if (key == 1000) { // Up
+            windowManager.setPrevMenuItem();
+            return;
+        } else if (key == 1001) { // Down
+            windowManager.setNextMenuItem();
+            return;
+        } else if (key == 27 || key == 10) { // Escape or Enter
+            windowManager.setMenuOpen(false);
+            return;
+        }
     }
 
     if (key == 2) { // Ctrl+B -> Build project
@@ -118,6 +139,16 @@ void TideApp::runHeadlessVerification(const std::string& testFile) {
     buffer.loadFile(testFile);
     refreshProjectFiles();
     checkSyntax();
+
+    // Verify config auto-load (BR-011)
+    configManager.loadFromBinaryDir("");
+    std::cout << "[TideApp Headless] Config auto-load check: " 
+              << (configManager.isLoaded() ? "Loaded from " + configManager.getConfigPath() : "No config.conf found (using defaults)") << std::endl;
+
+    // Verify menu window toggle and initial highlight (BR-012, BR-013)
+    windowManager.setMenuOpen(true);
+    std::cout << "[TideApp Headless] Menu window open: " << (windowManager.isMenuOpen() ? "YES" : "NO")
+              << " | Initial selected item: index " << windowManager.getSelectedMenuIndex() << " (File >)" << std::endl;
 
     std::cout << "[TideApp Headless] Loaded " << buffer.getLineCount() << " lines." << std::endl;
     std::cout << "[TideApp Headless] Syntax errors detected: " << currentErrors.size() << std::endl;

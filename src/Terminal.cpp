@@ -77,6 +77,7 @@ int Terminal::readKey() {
     if (c == '\033') {
         char seq[3];
         if (read(STDIN_FILENO, &seq[0], 1) <= 0) return '\033';
+        if (seq[0] == '\\') return 2004; // Alt + \ keymap
         if (read(STDIN_FILENO, &seq[1], 1) <= 0) return '\033';
 
         if (seq[0] == '[') {

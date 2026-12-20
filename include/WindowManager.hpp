@@ -35,11 +35,22 @@ public:
 
     const LayoutDimensions& getDimensions() const { return dims; }
 
+    void toggleMenu() { menuOpen = !menuOpen; if (menuOpen) selectedMenuIndex = 0; }
+    void setMenuOpen(bool open) { menuOpen = open; if (open) selectedMenuIndex = 0; }
+    bool isMenuOpen() const { return menuOpen; }
+    size_t getSelectedMenuIndex() const { return selectedMenuIndex; }
+    void setNextMenuItem();
+    void setPrevMenuItem();
+
 private:
     LayoutDimensions dims;
+    bool menuOpen{false};
+    size_t selectedMenuIndex{0};
+    std::vector<std::string> menuItems{"File >", "Edit >", "View >", "Build >", "Help >"};
 
     void renderHeader(int cols);
     void renderSidebar(const std::vector<std::string>& files, int startRow, int height, int width);
+    void renderMenuOverlay(int startRow, int startCol, int width);
     void renderEditor(
         const BufferManager& buffer,
         const SyntaxHighlighter& highlighter,

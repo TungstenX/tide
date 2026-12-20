@@ -47,6 +47,11 @@ void WindowManager::render(
     // Left Pane: Project Tree / Explorer
     renderSidebar(projectFiles, contentStartRow, dims.editorHeight + dims.outputHeight, dims.sidebarWidth);
 
+    // If menu is open, render overlay on top of sidebar anchored 1 line below hamburger
+    if (menuOpen) {
+        renderMenuOverlay(contentStartRow, 1, 16);
+    }
+
     // Right Top: Editor View
     renderEditor(buffer, highlighter, errors, contentStartRow, rightCol, dims.editorHeight, rightWidth, activeLineIndex);
 
@@ -62,7 +67,7 @@ void WindowManager::render(
 
 void WindowManager::renderHeader(int cols) {
     std::cout << "\033[1;37;48;5;236m"; // Dark grey header
-    std::string title = " 🌊 T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit ";
+    std::string title = " ☰ | 🌊 T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit | [Alt+\\] Menu ";
     std::cout << title;
     for (int i = title.size(); i < cols; ++i) std::cout << " ";
     std::cout << "\033[0m\n";
@@ -200,6 +205,43 @@ void WindowManager::renderStatusBar(const BufferManager& buffer, size_t row, siz
     std::cout << "\033[1;37;48;5;24m" << text; // Deep blue status bar
     for (int i = text.size(); i < totalCols; ++i) std::cout << " ";
     std::cout << "\033[0m";
+}
+
+void WindowManager::setNextMenuItem() {
+    if (!menuItems.empty()) {
+        selectedMenuIndex = (selectedMenuIndex + 1) % menuItems.size();
+    }
+}
+
+void WindowManager::setPrevMenuItem() {
+    if (!menuItems.empty()) {
+        selectedMenuIndex = (selectedMenuIndex + menuItems.size() - 1) % menuItems.size();
+    }
+}
+
+void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
+    Terminal& term = Terminal::instance();
+
+    for (size_t i = 0; i < menuItems.size(); ++i) {
+        term.setCursorPosition(startRow + i, startCol);
+        bool isSelected = (i == selectedMenuIndex);
+
+        if (isSelected) {
+            std::cout << "\033[1;30;48;5;220m"; // Bold black on molten gold (Highlighted File >)
+        } else {
+            std::cout << "\033[38;5;255;48;5;238m"; // White on dark grey
+        }
+
+        std::string item = " " + menuItems[i];
+        std::cout << item;
+        for (int k = item.size(); k < width; ++k) std::cout << " ";
+        std::cout << "\033[0m\033[38;5;240m│\033[0m";
+    }
+
+    term.setCursorPosition(startRow + menuItems.size(), startCol);
+    std::cout << "\033[38;5;240;48;5;238m";
+    for (int k = 0; k < width; ++k) std::cout << "─";
+    std::cout << "┘\033[0m";
 }
 
 } // namespace Tide
