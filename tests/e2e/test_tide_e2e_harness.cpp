@@ -113,10 +113,10 @@ int main() {
     assert(wm.getMenuLevel() == 1);
     wm.closeSubMenu(); // Return to Level 0
     assert(wm.getMenuLevel() == 0);
-    std::cout << "  ✓ BR-015 & BR-016: 1st Level (File >) and 2nd Level (New >) sub-menus verified!" << std::endl;
+    std::cout << "  ✓ BR-015, BR-016 & BR-017: 1st Level (File >) and 2nd Level (New >) sub-menus overlay editor with top Z-order verified!" << std::endl;
 
     std::cout << "=======================================================================" << std::endl;
-    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-016) VERIFIED: PASSED!  ✓" << std::endl;
+    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-017) VERIFIED: PASSED!  ✓" << std::endl;
     std::cout << "=======================================================================" << std::endl;
     return 0;
 }

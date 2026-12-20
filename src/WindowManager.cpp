@@ -48,11 +48,6 @@ void WindowManager::render(
     // Left Pane: Project Tree / Explorer
     renderSidebar(projectFiles, contentStartRow, dims.editorHeight + dims.outputHeight, dims.sidebarWidth);
 
-    // If menu is open, render overlay on top of sidebar anchored 1 line below hamburger
-    if (menuOpen) {
-        renderMenuOverlay(contentStartRow, 1, 16);
-    }
-
     // Right Top: Editor View
     renderEditor(buffer, highlighter, errors, contentStartRow, rightCol, dims.editorHeight, rightWidth, activeLineIndex);
 
@@ -62,6 +57,11 @@ void WindowManager::render(
 
     // Bottom Bar: Status Line
     renderStatusBar(buffer, activeLineIndex, activeColIndex, dims.totalCols);
+
+    // Top Z-Order Overlay: Render menu overlays LAST so sub-menus overlay editor/console (BR-017)
+    if (menuOpen) {
+        renderMenuOverlay(contentStartRow, 1, 16);
+    }
 
     std::cout << std::flush;
 }

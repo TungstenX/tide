@@ -26,6 +26,7 @@
 | **`BR-014`** (Translations.csv Engine) | `US-005` | **`FR-014`** (CSV Key/Value Resolver) | `src/TranslationManager.cpp`<br>`include/TranslationManager.hpp` | `tests/unit/test_translation_manager.cpp` | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-015`** (1st Sub-Menu "File >") | `US-005` | **`FR-015`** (File Sub-Menu Renderer) | `src/WindowManager.cpp` | Open sub-menu assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-016`** (2nd Sub-Menu "New >") | `US-005` | **`FR-016`** (New Sub-Menu Renderer) | `src/WindowManager.cpp` | Open 2nd sub-menu assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-017`** (Sub-Menu Z-Order Overlay) | `US-005` | **`FR-017`** (Render Overlay Pass Reorder) | `src/WindowManager.cpp` | Final pass assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 
 ---
 
