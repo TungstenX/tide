@@ -210,6 +210,34 @@ void WindowManager::renderStatusBar(const BufferManager& buffer, size_t row, siz
     std::cout << "\033[0m";
 }
 
+size_t WindowManager::getDisplayWidth(const std::string& str) {
+    size_t width = 0;
+    size_t i = 0;
+    while (i < str.size()) {
+        unsigned char c = str[i];
+        if ((c & 0x80) == 0) { // ASCII
+            width += 1;
+            i += 1;
+        } else if ((c & 0xE0) == 0xC0) { // 2-byte UTF-8
+            width += 1;
+            i += 2;
+        } else if ((c & 0xF0) == 0xE0) { // 3-byte UTF-8 (e.g. ⚙️)
+            width += 2;
+            i += 3;
+            if (i + 2 < str.size() && static_cast<unsigned char>(str[i]) == 0xEF) {
+                i += 3;
+            }
+        } else if ((c & 0xF8) == 0xF0) { // 4-byte UTF-8 (e.g. 📁)
+            width += 2;
+            i += 4;
+        } else {
+            width += 1;
+            i += 1;
+        }
+    }
+    return width;
+}
+
 void WindowManager::openSubMenu() {
     if (menuLevel == 0 && selectedMenuIndex == 0) { // File > selected
         menuLevel = 1;
@@ -292,7 +320,7 @@ void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
 
         std::string item = " " + mainItems[i];
         std::cout << item;
-        for (int k = item.size(); k < width; ++k) std::cout << " ";
+        for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(width); ++k) std::cout << " ";
         std::cout << "\033[0m\033[38;5;240m│\033[0m";
     }
 
@@ -318,7 +346,7 @@ void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
 
             std::string item = " " + fileSubItems[i];
             std::cout << item;
-            for (int k = item.size(); k < subWidth; ++k) std::cout << " ";
+            for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(subWidth); ++k) std::cout << " ";
             std::cout << "\033[0m\033[38;5;240m│\033[0m";
         }
 
@@ -345,7 +373,7 @@ void WindowManager::renderMenuOverlay(int startRow, int startCol, int width) {
 
             std::string item = " " + newSubItems[i];
             std::cout << item;
-            for (int k = item.size(); k < subWidth2; ++k) std::cout << " ";
+            for (size_t k = getDisplayWidth(item); k < static_cast<size_t>(subWidth2); ++k) std::cout << " ";
             std::cout << "\033[0m\033[38;5;240m│\033[0m";
         }
 

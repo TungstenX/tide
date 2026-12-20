@@ -115,8 +115,15 @@ int main() {
     assert(wm.getMenuLevel() == 0);
     std::cout << "  ✓ BR-015, BR-016 & BR-017: 1st Level (File >) and 2nd Level (New >) sub-menus overlay editor with top Z-order verified!" << std::endl;
 
+    // BR-018: UTF-8 Display Width Alignment
+    std::cout << "[E2E Verification: BR-018] Testing UTF-8 Display Column Width Calculation..." << std::endl;
+    assert(Tide::WindowManager::getDisplayWidth("📁 Open ...") == 11);
+    assert(Tide::WindowManager::getDisplayWidth("⚙️ Settings...") == 14);
+    assert(Tide::WindowManager::getDisplayWidth("Close Project") == 13);
+    std::cout << "  ✓ BR-018: Multi-byte UTF-8 emoji display column width alignment verified!" << std::endl;
+
     std::cout << "=======================================================================" << std::endl;
-    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-017) VERIFIED: PASSED!  ✓" << std::endl;
+    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-018) VERIFIED: PASSED!  ✓" << std::endl;
     std::cout << "=======================================================================" << std::endl;
     return 0;
 }

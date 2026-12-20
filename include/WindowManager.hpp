@@ -48,6 +48,8 @@ public:
     void setNextMenuItem();
     void setPrevMenuItem();
 
+    static size_t getDisplayWidth(const std::string& str);
+
 private:
     LayoutDimensions dims;
     bool menuOpen{false};
