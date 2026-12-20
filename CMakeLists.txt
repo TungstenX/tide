@@ -21,6 +21,7 @@ set(TIDE_CORE_SOURCES
     src/SyntaxChecker.cpp
     src/BuildEngine.cpp
     src/WindowManager.cpp
+    src/ConfigManager.cpp
     src/TideApp.cpp
 )
 
@@ -48,6 +49,10 @@ add_test(NAME SyntaxCheckerTest COMMAND test_syntax_checker)
 add_executable(test_build_engine tests/unit/test_build_engine.cpp)
 target_link_libraries(test_build_engine PRIVATE tide_core)
 add_test(NAME BuildEngineTest COMMAND test_build_engine)
+
+add_executable(test_config_manager tests/unit/test_config_manager.cpp)
+target_link_libraries(test_config_manager PRIVATE tide_core)
+add_test(NAME ConfigManagerTest COMMAND test_config_manager)
 
 add_executable(test_tide_e2e_harness tests/e2e/test_tide_e2e_harness.cpp)
 target_link_libraries(test_tide_e2e_harness PRIVATE tide_core)

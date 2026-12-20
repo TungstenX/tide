@@ -6,6 +6,7 @@
 #include "SyntaxHighlighter.hpp"
 #include "SyntaxChecker.hpp"
 #include "BuildEngine.hpp"
+#include "ConfigManager.hpp"
 #include <string>
 #include <vector>
 
@@ -25,6 +26,8 @@ public:
 
     BufferManager& getBuffer() { return buffer; }
     BuildEngine& getBuildEngine() { return buildEngine; }
+    ConfigManager& getConfigManager() { return configManager; }
+    WindowManager& getWindowManager() { return windowManager; }
     const std::vector<SyntaxError>& getErrors() const { return currentErrors; }
 
 private:
@@ -33,6 +36,7 @@ private:
     SyntaxHighlighter highlighter;
     SyntaxChecker syntaxChecker;
     BuildEngine buildEngine;
+    ConfigManager configManager;
 
     std::vector<SyntaxError> currentErrors;
     std::vector<std::string> projectFiles;

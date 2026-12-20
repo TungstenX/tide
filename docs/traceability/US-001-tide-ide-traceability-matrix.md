@@ -20,6 +20,9 @@
 | **`BR-008`** (Build Documentation) | `US-004` | **`FR-008`** (README Instructions) | `README.md` | Doc verification | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-009`** (Generic IDE Branding) | `US-005` | **`FR-009`** (Purge Proprietary Names) | Whole Repository | Clean search verify | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-010`** (T:IDE$ Header Title) | `US-005` | **`FR-010`** (RenderHeader Update) | `src/WindowManager.cpp` | UI string assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-011`** (Config File Auto-Load) | `US-004` | **`FR-011`** (Binary Dir Config Loader) | `src/ConfigManager.cpp`<br>`include/ConfigManager.hpp` | `tests/unit/test_config_manager.cpp` | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-012`** (Hamburger & Alt+\ Menu) | `US-004` | **`FR-012`** (Header Icon & Menu Toggle) | `src/WindowManager.cpp`<br>`src/Terminal.cpp` | Layout overlay toggle | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-013`** (File > Entry Highlight) | `US-004` | **`FR-013`** (Menu Item Render & State) | `src/WindowManager.cpp` | Default index assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 
 ---
 
