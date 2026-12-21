@@ -26,7 +26,7 @@ void TranslationManager::generateDefaultCSV(const std::string& csvFilePath) {
     std::string gear = term.getIcon("⚙️", "*");
 
     out << "KEY,LANGUAGE,TRANSLATION\n";
-    out << "HEADER_TITLE,en_GB,\" " << hamburger << " | " << wave << " T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit | [Alt+\\\\] Menu \"\n";
+    out << "HEADER_TITLE,en_GB,\" " << hamburger << " | " << wave << " T:IDE$ | [Ctrl+B] Build | [Ctrl+S] Save | [Ctrl+Q] Quit | [Alt+\\] Menu \"\n";
     out << "PROJECT_EXPLORER,en_GB,\"" << folder << " PROJECT\"\n";
     out << "BUILD_OUTPUT,en_GB,\"" << hammer << " BUILD OUTPUT (Terminal Block)\"\n";
     out << "MENU_FILE,en_GB,\"File >\"\n";
