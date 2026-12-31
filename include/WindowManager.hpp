@@ -18,6 +18,20 @@ struct LayoutDimensions {
     int totalCols{80};
 };
 
+enum class MenuAction {
+    None,
+    FileNewProject,
+    FileNewFile,
+    FileNewCpp,
+    FileNewH,
+    FileNewDir,
+    FileOpen,
+    FileRecent,
+    FileClose,
+    FileSettings,
+    FileExit
+};
+
 class WindowManager {
 public:
     WindowManager();
@@ -45,8 +59,12 @@ public:
     
     void openSubMenu();
     void closeSubMenu();
+    MenuAction triggerCurrentMenuAction();
     void setNextMenuItem();
     void setPrevMenuItem();
+
+    std::string showInputDialog(const std::string& title, const std::string& prompt, const std::string& defaultVal = "");
+    void showMessageDialog(const std::string& title, const std::string& message);
 
     static size_t getDisplayWidth(const std::string& str);
 

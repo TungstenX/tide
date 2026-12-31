@@ -258,6 +258,128 @@ void WindowManager::closeSubMenu() {
     }
 }
 
+MenuAction WindowManager::triggerCurrentMenuAction() {
+    if (!menuOpen) return MenuAction::None;
+
+    if (menuLevel == 1) {
+        switch (selectedFileMenuIndex) {
+            case 0:
+                openSubMenu(); // New > -> Level 2
+                return MenuAction::None;
+            case 1: menuOpen = false; return MenuAction::FileOpen;
+            case 2: menuOpen = false; return MenuAction::FileRecent;
+            case 3: menuOpen = false; return MenuAction::FileClose;
+            case 4: menuOpen = false; return MenuAction::FileSettings;
+            case 5: menuOpen = false; return MenuAction::FileExit;
+        }
+    } else if (menuLevel == 2) {
+        menuOpen = false;
+        switch (selectedNewMenuIndex) {
+            case 0: return MenuAction::FileNewProject;
+            case 1: return MenuAction::FileNewFile;
+            case 2: return MenuAction::FileNewCpp;
+            case 3: return MenuAction::FileNewH;
+            case 4: return MenuAction::FileNewDir;
+        }
+    } else if (menuLevel == 0) {
+        if (selectedMenuIndex == 0) {
+            openSubMenu(); // File > -> Level 1
+            return MenuAction::None;
+        }
+    }
+
+    return MenuAction::None;
+}
+
+std::string WindowManager::showInputDialog(const std::string& title, const std::string& prompt, const std::string& defaultVal) {
+    Terminal& term = Terminal::instance();
+    std::string input = defaultVal;
+
+    int boxWidth = std::max(50, std::min(dims.totalCols - 4, static_cast<int>(prompt.size()) + 20));
+    int boxHeight = 6;
+    int startRow = std::max(2, (dims.totalRows - boxHeight) / 2);
+    int startCol = std::max(2, (dims.totalCols - boxWidth) / 2);
+
+    auto redrawDialog = [&]() {
+        std::ostringstream dlg;
+        dlg << "\033[" << startRow << ";" << startCol << "H\033[1;30;48;5;220m " << title;
+        for (size_t k = getDisplayWidth(title) + 1; k < static_cast<size_t>(boxWidth); ++k) dlg << " ";
+        dlg << "\033[0m";
+
+        dlg << "\033[" << (startRow + 1) << ";" << startCol << "H\033[38;5;255;48;5;236m " << prompt;
+        for (size_t k = getDisplayWidth(prompt) + 1; k < static_cast<size_t>(boxWidth); ++k) dlg << " ";
+        dlg << "\033[0m";
+
+        dlg << "\033[" << (startRow + 2) << ";" << startCol << "H\033[38;5;255;48;5;236m > \033[1;37;48;5;238m" << input;
+        for (size_t k = getDisplayWidth(input) + 3; k < static_cast<size_t>(boxWidth - 1); ++k) dlg << " ";
+        dlg << "\033[0m\033[48;5;236m \033[0m";
+
+        std::string help = " [Enter] Confirm   [Esc] Cancel";
+        dlg << "\033[" << (startRow + 3) << ";" << startCol << "H\033[38;5;245;48;5;236m" << help;
+        for (size_t k = getDisplayWidth(help); k < static_cast<size_t>(boxWidth); ++k) dlg << " ";
+        dlg << "\033[0m";
+
+        dlg << "\033[" << (startRow + 4) << ";" << startCol << "H\033[38;5;240;48;5;236m";
+        for (int k = 0; k < boxWidth; ++k) dlg << "─";
+        dlg << "\033[0m";
+
+        dlg << "\033[" << (startRow + 2) << ";" << (startCol + 3 + getDisplayWidth(input)) << "H\033[?25h";
+        std::cout << dlg.str() << std::flush;
+    };
+
+    redrawDialog();
+
+    while (true) {
+        int key = term.readKey();
+        if (key == 10 || key == 13) {
+            term.hideCursor();
+            return input;
+        } else if (key == 27) {
+            term.hideCursor();
+            return "";
+        } else if (key == 127 || key == 8) {
+            if (!input.empty()) {
+                input.pop_back();
+                redrawDialog();
+            }
+        } else if (key >= 32 && key <= 126) {
+            input += static_cast<char>(key);
+            redrawDialog();
+        }
+    }
+}
+
+void WindowManager::showMessageDialog(const std::string& title, const std::string& message) {
+    Terminal& term = Terminal::instance();
+    int boxWidth = std::max(50, std::min(dims.totalCols - 4, static_cast<int>(message.size()) + 10));
+    int boxHeight = 6;
+    int startRow = std::max(2, (dims.totalRows - boxHeight) / 2);
+    int startCol = std::max(2, (dims.totalCols - boxWidth) / 2);
+
+    std::ostringstream dlg;
+    dlg << "\033[" << startRow << ";" << startCol << "H\033[1;30;48;5;220m " << title;
+    for (size_t k = getDisplayWidth(title) + 1; k < static_cast<size_t>(boxWidth); ++k) dlg << " ";
+    dlg << "\033[0m";
+
+    dlg << "\033[" << (startRow + 2) << ";" << startCol << "H\033[38;5;255;48;5;236m " << message;
+    for (size_t k = getDisplayWidth(message) + 1; k < static_cast<size_t>(boxWidth); ++k) dlg << " ";
+    dlg << "\033[0m";
+
+    std::string help = " Press [Enter] or [Space] to close";
+    dlg << "\033[" << (startRow + 4) << ";" << startCol << "H\033[38;5;245;48;5;236m" << help;
+    for (size_t k = getDisplayWidth(help); k < static_cast<size_t>(boxWidth); ++k) dlg << " ";
+    dlg << "\033[0m";
+
+    std::cout << dlg.str() << std::flush;
+
+    while (true) {
+        int key = term.readKey();
+        if (key == 10 || key == 13 || key == ' ' || key == 27) {
+            break;
+        }
+    }
+}
+
 void WindowManager::setNextMenuItem() {
     if (menuLevel == 0) {
         selectedMenuIndex = (selectedMenuIndex + 1) % 5;
