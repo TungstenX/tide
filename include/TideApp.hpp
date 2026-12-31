@@ -48,6 +48,7 @@ private:
     void refreshProjectFiles();
     void render();
     void handleInput(int key);
+    void executeMenuAction(MenuAction action);
 };
 
 } // namespace Tide

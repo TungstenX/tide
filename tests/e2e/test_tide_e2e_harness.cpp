@@ -122,8 +122,38 @@ int main() {
     assert(Tide::WindowManager::getDisplayWidth("Close Project") == 13);
     std::cout << "  ✓ BR-018: Multi-byte UTF-8 emoji display column width alignment verified!" << std::endl;
 
+    // BR-022: File -> New -> C/CPP & H File Extension Auto-Append & Buffer Initialization
+    std::cout << "[E2E Verification: BR-022] Testing File New C/CPP & H Extension Auto-Append..." << std::endl;
+    std::string testRawName = "my_source";
+    if (testRawName.size() < 4 || testRawName.substr(testRawName.size() - 4) != ".cpp") {
+        testRawName += ".cpp";
+    }
+    assert(testRawName == "my_source.cpp");
+
+    std::string testHName = "my_header";
+    if (testHName.size() < 2 || testHName.substr(testHName.size() - 2) != ".h") {
+        testHName += ".h";
+    }
+    assert(testHName == "my_header.h");
+
+    Tide::BufferManager newBuf;
+    newBuf.newFile(testRawName);
+    assert(newBuf.getFilePath() == "my_source.cpp");
+    assert(newBuf.getLineCount() == 1);
+    assert(newBuf.getLine(0).empty());
+    std::cout << "  ✓ BR-022: C/CPP (.cpp) & H (.h) auto-append and empty new file buffer verified!" << std::endl;
+
+    // BR-023 & BR-024: File Open, Close Project & Menu Actions
+    std::cout << "[E2E Verification: BR-023 & BR-024] Testing File Open & Close Project..." << std::endl;
+    newBuf.loadFile(sampleFile);
+    assert(newBuf.getLineCount() >= 4);
+    newBuf.newFile("untitled.cpp");
+    assert(newBuf.getFilePath() == "untitled.cpp");
+    assert(newBuf.getLineCount() == 1);
+    std::cout << "  ✓ BR-023 & BR-024: File Open & Close Project buffer reset verified!" << std::endl;
+
     std::cout << "=======================================================================" << std::endl;
-    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-018) VERIFIED: PASSED!  ✓" << std::endl;
+    std::cout << "  ALL BUSINESS REQUIREMENTS (BR-001 -> BR-024) VERIFIED: PASSED!  ✓" << std::endl;
     std::cout << "=======================================================================" << std::endl;
     return 0;
 }

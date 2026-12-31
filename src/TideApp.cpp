@@ -1,6 +1,7 @@
 #include "TideApp.hpp"
 #include "TranslationManager.hpp"
 #include <iostream>
+#include <fstream>
 #include <filesystem>
 #include <unistd.h>
 
@@ -96,7 +97,13 @@ void TideApp::handleInput(int key) {
         } else if (key == 1001) { // Down
             windowManager.setNextMenuItem();
             return;
-        } else if (key == 1002 || key == 10) { // Right Arrow or Enter -> Open sub-menu (BR-015 & BR-016)
+        } else if (key == 10 || key == 13) { // Enter -> Trigger Action or open sub-menu (BR-022 - BR-024)
+            MenuAction act = windowManager.triggerCurrentMenuAction();
+            if (act != MenuAction::None) {
+                executeMenuAction(act);
+            }
+            return;
+        } else if (key == 1002) { // Right Arrow -> Open sub-menu
             windowManager.openSubMenu();
             return;
         } else if (key == 1003) { // Left Arrow -> Close sub-menu level
@@ -170,6 +177,126 @@ void TideApp::runHeadlessVerification(const std::string& testFile) {
     std::cout << "[TideApp Headless] Build finished. Output lines: " << buildEngine.getOutput().size() << std::endl;
     for (const auto& line : buildEngine.getOutput()) {
         std::cout << "  " << (line.isError ? "[ERROR] " : "[LOG] ") << line.text << std::endl;
+    }
+}
+
+void TideApp::executeMenuAction(MenuAction action) {
+    switch (action) {
+        case MenuAction::FileNewCpp: {
+            std::string dir = windowManager.showInputDialog("New C/C++ Source File", "Enter directory path:", ".");
+            if (dir.empty()) dir = ".";
+            std::string filename = windowManager.showInputDialog("New C/C++ Source File", "Enter file name:", "main.cpp");
+            if (!filename.empty()) {
+                if (filename.size() < 4 || filename.substr(filename.size() - 4) != ".cpp") {
+                    filename += ".cpp";
+                }
+                std::string fullPath = (dir == "." ? filename : dir + "/" + filename);
+                std::ofstream f(fullPath);
+                f << "// " << filename << "\n";
+                f.close();
+                buffer.newFile(fullPath);
+                cursorRow = 0;
+                cursorCol = 0;
+                refreshProjectFiles();
+                checkSyntax();
+            }
+            break;
+        }
+        case MenuAction::FileNewH: {
+            std::string dir = windowManager.showInputDialog("New Header File", "Enter directory path:", "include");
+            if (dir.empty()) dir = ".";
+            std::string filename = windowManager.showInputDialog("New Header File", "Enter header name:", "header.hpp");
+            if (!filename.empty()) {
+                if (filename.size() < 2 || (filename.substr(filename.size() - 2) != ".h" && (filename.size() < 4 || filename.substr(filename.size() - 4) != ".hpp"))) {
+                    filename += ".h";
+                }
+                std::string fullPath = (dir == "." ? filename : dir + "/" + filename);
+                std::ofstream f(fullPath);
+                f << "#pragma once\n";
+                f.close();
+                buffer.newFile(fullPath);
+                cursorRow = 0;
+                cursorCol = 0;
+                refreshProjectFiles();
+                checkSyntax();
+            }
+            break;
+        }
+        case MenuAction::FileNewFile: {
+            std::string fullPath = windowManager.showInputDialog("New File", "Enter full file path:", "newfile.txt");
+            if (!fullPath.empty()) {
+                std::ofstream f(fullPath);
+                f.close();
+                buffer.newFile(fullPath);
+                cursorRow = 0;
+                cursorCol = 0;
+                refreshProjectFiles();
+                checkSyntax();
+            }
+            break;
+        }
+        case MenuAction::FileNewDir: {
+            std::string dirPath = windowManager.showInputDialog("New Directory", "Enter directory name to create:", "src/new_dir");
+            if (!dirPath.empty()) {
+                std::filesystem::create_directories(dirPath);
+                refreshProjectFiles();
+            }
+            break;
+        }
+        case MenuAction::FileNewProject: {
+            std::string projName = windowManager.showInputDialog("New Project", "Enter project name / directory:", "my_project");
+            if (!projName.empty()) {
+                std::filesystem::create_directories(projName + "/src");
+                std::filesystem::create_directories(projName + "/include");
+                std::ofstream mainF(projName + "/src/main.cpp");
+                mainF << "#include <iostream>\n\nint main() {\n    return 0;\n}\n";
+                mainF.close();
+                buffer.newFile(projName + "/src/main.cpp");
+                cursorRow = 0;
+                cursorCol = 0;
+                refreshProjectFiles();
+                checkSyntax();
+            }
+            break;
+        }
+        case MenuAction::FileOpen: {
+            std::string filePath = windowManager.showInputDialog("Open File", "Enter file path to open:", buffer.getFilePath());
+            if (!filePath.empty()) {
+                if (buffer.loadFile(filePath)) {
+                    cursorRow = 0;
+                    cursorCol = 0;
+                    refreshProjectFiles();
+                    checkSyntax();
+                } else {
+                    windowManager.showMessageDialog("Error", "Could not open file: " + filePath);
+                }
+            }
+            break;
+        }
+        case MenuAction::FileRecent: {
+            windowManager.showMessageDialog("Recent Projects", "No previous projects registered.");
+            break;
+        }
+        case MenuAction::FileClose: {
+            buffer.newFile("untitled.cpp");
+            cursorRow = 0;
+            cursorCol = 0;
+            checkSyntax();
+            break;
+        }
+        case MenuAction::FileSettings: {
+            std::string tabSize = std::to_string(configManager.getInt("tab_size", 4));
+            std::string buildCmd = configManager.getString("build_command", "make");
+            std::string msg = "Build: " + buildCmd + " | Tab Size: " + tabSize + " | Conf: " + configManager.getConfigPath();
+            windowManager.showMessageDialog("Settings", msg);
+            break;
+        }
+        case MenuAction::FileExit: {
+            running = false;
+            break;
+        }
+        default:
+            break;
     }
 }
 

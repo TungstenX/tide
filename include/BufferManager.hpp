@@ -11,6 +11,7 @@ public:
 
     bool loadFile(const std::string& path);
     bool saveFile(const std::string& path = "");
+    void newFile(const std::string& path = "untitled.cpp");
 
     const std::vector<std::string>& getLines() const { return lines; }
     size_t getLineCount() const { return lines.size(); }

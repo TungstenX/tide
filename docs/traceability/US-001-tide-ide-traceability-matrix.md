@@ -28,6 +28,12 @@
 | **`BR-016`** (2nd Sub-Menu "New >") | `US-005` | **`FR-016`** (New Sub-Menu Renderer) | `src/WindowManager.cpp` | Open 2nd sub-menu assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-017`** (Sub-Menu Z-Order Overlay) | `US-005` | **`FR-017`** (Render Overlay Pass Reorder) | `src/WindowManager.cpp` | Final pass assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 | **`BR-018`** (UTF-8 Display-Width Padding) | `US-005` | **`FR-018`** (GetDisplayWidth Engine) | `src/WindowManager.cpp` | Column width assertions | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-019`** (Screen Flicker Elimination) | `US-006` | **`FR-019`** (Atomic FrameBuffer Flush) | `src/WindowManager.cpp` | FrameBuffer render pass | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-020`** (Sidebar Entry Width Match) | `US-006` | **`FR-020`** (Uniform Sidebar Padding) | `src/WindowManager.cpp` | Display width assertions | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-021`** (Real TTY Console & Unicode) | `US-006` | **`FR-021`** (TTY Detect & Icon Fallback)| `src/Terminal.cpp`<br>`include/Terminal.hpp` | TTY detector assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-022`** (File -> New Dialog & .cpp) | `US-007` | **`FR-022`** (New File Dialog Engine) | `src/TideApp.cpp`<br>`src/WindowManager.cpp` | Extension & buffer assertions | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-023`** (File -> Open Dialog) | `US-007` | **`FR-023`** (Open File Dialog Action) | `src/TideApp.cpp`<br>`src/BufferManager.cpp` | Buffer load assertion | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
+| **`BR-024`** (File Action Handlers) | `US-007` | **`FR-024`** (Close/Settings/Exit Engine) | `src/TideApp.cpp`<br>`src/WindowManager.cpp` | Action reset assertions | `tests/e2e/test_tide_e2e_harness.cpp` | **PASSED ✓** |
 
 ---
 

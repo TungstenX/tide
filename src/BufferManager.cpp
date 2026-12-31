@@ -50,6 +50,13 @@ bool BufferManager::saveFile(const std::string& path) {
     return true;
 }
 
+void BufferManager::newFile(const std::string& path) {
+    lines.clear();
+    lines.push_back("");
+    currentPath = path.empty() ? "untitled.cpp" : path;
+    modified = false;
+}
+
 const std::string& BufferManager::getLine(size_t index) const {
     if (index < lines.size()) {
         return lines[index];
